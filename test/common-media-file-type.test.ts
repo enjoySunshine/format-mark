@@ -33,17 +33,17 @@ const media: [ParserType, Uint8Array, ContainerFormat][] = [
   ['flac', bytes('fLaC'), 'flac'],
   ['ogg', bytes('OggS'), 'ogg'],
   ['riff', bytes('RIFF\0\0\0\0WAVE'), 'wav'],
-  ['aiff', bytes('FORM\0\0\0\0AIFF'), 'unknown'],
-  ['aiff', bytes('FORM\0\0\0\0AIFC'), 'unknown'],
+  ['aiff', bytes('FORM\0\0\0\0AIFF'), 'AIFF'],
+  ['aiff', bytes('FORM\0\0\0\0AIFC'), 'AIFF'],
   ['apev2', bytes('MAC '), 'ape'],
   ['wavpack', bytes('wvpk'), 'wv'],
   ['musepack', bytes('MP+'), 'mpc'],
   ['musepack', bytes('MPCK'), 'mpc'],
-  ['dsf', bytes('DSD '), 'unknown'],
-  ['dsdiff', bytes('FRM8\0\0\0\0\0\0\0\0DSD '), 'unknown'],
-  ['caf', bytes('caff'), 'unknown'],
+  ['dsf', bytes('DSD '), 'DSF'],
+  ['dsdiff', bytes('FRM8\0\0\0\0\0\0\0\0DSD '), 'DSDIFF'],
+  ['caf', bytes('caff'), 'CAF'],
   ['asf', hex('30 26 b2 75 8e 66 cf 11 a6 d9 00 aa 00 62 ce 6c'), 'asf'],
-  ['matroska', hex('1a 45 df a3'), 'unknown'],
+  ['matroska', hex('1a 45 df a3'), 'Matroska'],
   ['mp4', ftyp('M4A '), 'mp4'],
   ['mp4', ftyp('isom'), 'mp4'],
   ['mp4', bytes('\0\0\0\x08moov'), 'mp4'],
@@ -441,8 +441,8 @@ describe('Local media signature detection', () => {
   });
 });
 
-describe('Local writer container detection', () => {
-  it.each(media)('routes %s to a supported writer only', async (_parserType, data, format) => {
+describe('Local container sniffing (one judgment for read and write)', () => {
+  it.each(media)('answers %s with the unified container name', async (_parserType, data, format) => {
     const source = await openSource(data);
     try {
       expect(await detectFormat(source)).toBe(format);

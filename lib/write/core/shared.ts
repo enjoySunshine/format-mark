@@ -1,3 +1,4 @@
+import { isRecognizedButNotWritable } from '../../common/formatSniff.js';
 import { type InternalPatch, normalizeCommonPatch } from '../mapping/common.js';
 import { type WriteChunk, writeBuffer } from './chunks.js';
 import { type ContainerFormat, detectFormat } from './detect.js';
@@ -26,6 +27,11 @@ export async function buildUpdate(
 ): Promise<WriteUpdate> {
   const format = await detectFormat(source);
   assertSupported(format);
+  if (isRecognizedButNotWritable(format)) {
+    // Recognition is unified with the reader (same container name), but tag
+    // writers for these containers are not part of this change.
+    throw new UnsupportedFormatError(`Recognized ${format} container; writing tags to ${format} is not supported yet`);
+  }
   if (patch.chapters !== undefined && format !== 'mp4') {
     throw new UnsupportedFeatureError('Chapter writing is only supported for MP4');
   }

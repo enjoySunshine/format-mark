@@ -1,23 +1,15 @@
+import { type ContainerFormat, resolveDetectedContainer } from '../../common/formatSniff.js';
 import { detectImageType, detectMediaSignature, getFileTypeBoxSize } from '../../common/MediaFileType.js';
 import { ID3v2Header } from '../../id3v2/ID3v2Token.js';
 import type { ByteSource } from './source.shared.js';
 
+// The canonical container vocabulary and the signature-family -> name
+// judgment live in common/formatSniff.ts; both the reader and this writer
+// sniff ask that single table. Re-export the type for existing importers.
+export type { ContainerFormat } from '../../common/formatSniff.js';
+
 // Limit how much of an ISO compatible-brand list writer selection reads.
 const maxFileTypeBoxProbeLength = 4100;
-
-export type ContainerFormat =
-  | 'flac'
-  | 'id3'
-  | 'mp3'
-  | 'aac'
-  | 'wav'
-  | 'mp4'
-  | 'ogg'
-  | 'ape'
-  | 'wv'
-  | 'mpc'
-  | 'asf'
-  | 'unknown';
 
 /** Detect containers with bounded reads, without closing or borrowing the source tokenizer. */
 export async function detectFormat(source: ByteSource): Promise<ContainerFormat> {
@@ -48,27 +40,7 @@ export async function detectFormat(source: ByteSource): Promise<ContainerFormat>
       offset += length;
       continue;
     }
-    switch (parserType) {
-      case 'mpeg':
-        return 'mp3';
-      case 'adts':
-        return 'aac';
-      case 'riff':
-        return 'wav';
-      case 'apev2':
-        return 'ape';
-      case 'wavpack':
-        return 'wv';
-      case 'musepack':
-        return 'mpc';
-      case 'mp4':
-      case 'flac':
-      case 'ogg':
-      case 'asf':
-        return parserType;
-      default:
-        return hasId3 ? 'id3' : 'unknown';
-    }
+    return resolveDetectedContainer(parserType, hasId3);
   }
   return 'unknown';
 }

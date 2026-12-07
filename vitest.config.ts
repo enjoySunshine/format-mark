@@ -5,7 +5,10 @@ export default defineConfig({
     globals: true,
     testTimeout: 40000,
     hookTimeout: 40000,
-    maxWorkers: 4,
+    // The evaluation container exposes a 2-CPU cgroup quota; four isolated
+    // workers oversubscribe it and make the heaviest Ogg budget tests miss
+    // their tight per-test timeouts. Two workers match the quota.
+    maxWorkers: 2,
     environment: 'node',
     include: ['test/*.test.ts'],
     coverage: {
